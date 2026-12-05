@@ -10,6 +10,9 @@ services:
       - data:/var/lib/grafana
       - ./conf.ini:/etc/grafana/grafana.ini:ro
       - ./datasources.yml:/etc/grafana/provisioning/datasources/datasources.yml:ro
+      - ./dashboards.yml:/etc/grafana/provisioning/dashboards/default.yml:ro
+      - ./alerting/:/etc/grafana/provisioning/alerting/:ro
+      - ./dashboards:/var/lib/grafana/dashboards_prov/:ro
     extra_hosts:
       - host.docker.internal:10.0.2.2
 

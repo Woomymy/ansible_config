@@ -1,0 +1,119 @@
+apiVersion: 1
+groups:
+    - orgId: 1
+      name: Prioritaire
+      folder: Conteneurs
+      interval: 1m
+      rules:
+        - uid: fg6atm5mee3nka
+          title: Santé conteneurs
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: PBFA97CFB590B2093
+              model:
+                datasource:
+                    type: prometheus
+                    uid: PBFA97CFB590B2093
+                editorMode: code
+                expr: (max by (name) (container_health_state) == 0) and (max by (name) ((time() - container_start_time_seconds) > 120))
+                instant: true
+                intervalMs: 1000
+                legendFormat: __auto
+                maxDataPoints: 43200
+                range: false
+                refId: A
+            - refId: C
+              queryType: expression
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 0
+                        type: eq
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          noDataState: OK
+          execErrState: Error
+          for: 1m
+          annotations:
+            description: Le conteneur a mal démarré ou planté
+            summary: Conteneur {{ '{{' }} $labels.name {{ '}}' }} pas sain
+          isPaused: false
+          notification_settings:
+            receiver: Mail admins
+        - uid: cg6au1clhyk8wa
+          title: Redémarrages intempestifs
+          condition: C
+          data:
+            - refId: Uptime
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: PBFA97CFB590B2093
+              model:
+                datasource:
+                    type: prometheus
+                    uid: PBFA97CFB590B2093
+                editorMode: code
+                expr: (time() - max by (name) (container_start_time_seconds)) < 60
+                instant: true
+                intervalMs: 1000
+                legendFormat: __auto
+                maxDataPoints: 43200
+                range: false
+                refId: Uptime
+            - refId: C
+              queryType: expression
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 60
+                        type: lte
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: Uptime
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          noDataState: OK
+          execErrState: Error
+          for: 3m
+          annotations:
+            summary: Le conteneur {{ '{{' }} $labels.name {{ '}}' }} redémarre depuis 3 minutes
+          isPaused: false
+          notification_settings:
+            receiver: Mail admins
+

@@ -28,6 +28,51 @@
     mode: "0755"
   notify: Restart grafana
 
+- name: Copy dashboards provision file
+  become: true
+  become_user: "{{ docker_user }}"
+  ansible.builtin.copy:
+    src: dashboards.yml
+    dest: "{{ grafana_dir }}/dashboards.yml"
+    mode: "0755"
+  notify: Restart grafana
+
+- name: Create alerting directory
+  become: true
+  become_user: "{{ docker_user }}"
+  ansible.builtin.file:
+    path: "{{ grafana_dir }}/alerting"
+    mode: "0755"
+    state: "directory"
+
+- name: Copy alerting configuration
+  become: true
+  become_user: "{{ docker_user }}"
+  ansible.builtin.template:
+    src: "{{ item }}"
+    dest: "{{ grafana_dir }}/alerting/{{ item | basename | regex_replace('\\.j2$', '') }}"
+    mode: "0755"
+  loop: "{{ query('fileglob', role_path + '/templates/provisioning/alerting/*.j2') }}"
+  notify: Restart grafana
+
+- name: Create dashboards directory
+  become: true
+  become_user: "{{ docker_user }}"
+  ansible.builtin.file:
+    path: "{{ grafana_dir }}/dashboards"
+    mode: "0755"
+    state: "directory"
+
+- name: Copy alerting configuration
+  become: true
+  become_user: "{{ docker_user }}"
+  ansible.builtin.template:
+    src: "{{ item }}"
+    dest: "{{ grafana_dir }}/dashboards/{{ item | basename | regex_replace('\\.j2$', '') }}"
+    mode: "0755"
+  loop: "{{ query('fileglob', role_path + '/templates/provisioning/dashboards/*.j2') }}"
+  notify: Restart grafana
+
 - name: Copy env file
   become: true
   become_user: "{{ docker_user }}"

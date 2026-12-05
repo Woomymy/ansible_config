@@ -65,6 +65,17 @@
         forward_to = [loki.write.local_loki.receiver]
       }
 
+      prometheus.exporter.cadvisor "docker" {
+        docker_host = "unix:///run/user/{{ docker_user_info.uid }}/docker.sock"
+        docker_only = true
+      }
+
+      prometheus.scrape "cadvisor" {
+        targets         = prometheus.exporter.cadvisor.docker.targets
+        forward_to      = [prometheus.remote_write.prom.receiver]
+        scrape_interval = "30s"
+      }
+
 - name: Install alloy docker acl service
   become: true
   become_user: "{{ docker_user }}"

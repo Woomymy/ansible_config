@@ -20,10 +20,10 @@ scrape_configs:
     scrape_interval: 10s
     static_configs:
       - targets:
-          - host.docker.internal:9091
+          - 10.0.2.2:9091
 
   - job_name: caddy
     scrape_interval: 10s
     static_configs:
       - targets:
-          - host.docker.internal:2019
+          - 10.0.2.2:2019

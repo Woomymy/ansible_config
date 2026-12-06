@@ -43,7 +43,7 @@
   ansible.builtin.file:
     path: "{{ grafana_dir }}/alerting"
     mode: "0755"
-    state: "directory"
+    state: directory
 
 - name: Copy alerting configuration
   become: true
@@ -61,7 +61,7 @@
   ansible.builtin.file:
     path: "{{ grafana_dir }}/dashboards"
     mode: "0755"
-    state: "directory"
+    state: directory
 
 - name: Copy alerting configuration
   become: true

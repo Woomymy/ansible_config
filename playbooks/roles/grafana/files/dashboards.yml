@@ -1,9 +1,9 @@
+---
 apiVersion: 1
 
 providers:
-  - name: 'Docker'
+  - name: Docker
     orgId: 1
     type: file
     options:
       path: /var/lib/grafana/dashboards_prov
-

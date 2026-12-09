@@ -1,6 +1,4 @@
-# Ansible config
-
-## Utilisation des ports
+# Utilisation des ports
 
 | Port | Utilisation         |
 | ---- | ------------------- |
